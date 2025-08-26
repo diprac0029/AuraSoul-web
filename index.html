@@ -1,0 +1,760 @@
+<!DOCTYPE html><html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌟 AuraSoul — Motivational Video Web App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Orbitron:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />  <style>
+    :root {
+      --primary-glow: #ff1b1b;
+      --secondary-glow: #00aaff;
+      --dark-bg: #000000;
+      --text-color: #f0f0f0;
+      --error-color: #ff4d4d;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--dark-bg); color: var(--text-color); overflow: hidden; }
+
+    .aura-background { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; overflow: hidden; }
+    .aura-background::before {
+      content: ''; position: absolute; width: 800px; height: 800px;
+      background-image: radial-gradient(circle, rgba(255, 0, 0, 0.45), transparent 60%);
+      border-radius: 50%; filter: blur(120px);
+      animation: moveRedAura 15s infinite alternate ease-in-out;
+    }
+    @keyframes moveRedAura {
+      0% { transform: translate(-30%, -30%) scale(1.2); opacity: 0.4; }
+      50% { transform: translate(30%, 40%) scale(1.8); opacity: 0.7; }
+      100% { transform: translate(-30%, -30%) scale(1.2); opacity: 0.4; }
+    }
+
+    #welcome-screen {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000;
+      display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center;
+      padding: 20px; transition: opacity 0.8s ease-out, visibility 0.8s;
+      background: linear-gradient(to bottom, #2a0000, var(--dark-bg));
+    }
+    #welcome-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .welcome-logo {
+      font-family: 'Kaushan Script', cursive; font-weight: 400; color: var(--primary-glow);
+      text-shadow: 0 0 10px rgba(255, 27, 27, 0.5); font-size: clamp(5rem, 20vw, 10rem);
+      line-height: 1.1; margin-bottom: 0;
+    }
+    .welcome-tagline { font-size: clamp(0.9rem, 2.5vw, 1.1rem); color: #ccc; margin: 0 0 40px 0; letter-spacing: 1px; }
+    #enter-app-btn {
+      font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 3px;
+      padding: 12px 45px; border-radius: 50px; border: 2px solid var(--primary-glow);
+      background-color: transparent; color: var(--text-color); cursor: pointer;
+      box-shadow: 0 0 15px rgba(255, 27, 27, 0.6); transition: all 0.3s ease;
+    }
+    #enter-app-btn:hover { background-color: var(--primary-glow); color: var(--dark-bg); transform: scale(1.05); box-shadow: 0 0 25px rgba(255, 27, 27, 0.8); }
+    .settings-icon { position: absolute; bottom: 30px; right: 30px; color: #444; cursor: pointer; transition: all 0.3s ease; }
+    .settings-icon:hover { color: #888; transform: rotate(45deg); }
+
+    header {
+      position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between;
+      align-items: center; padding: 15px 25px; z-index: 100; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+    }
+
+    .header-icon svg { width: 34px; height: 34px; display: block; filter: drop-shadow(0 0 8px var(--secondary-glow)); }
+    @keyframes flameFlicker { 0%, 100% { transform: scale(1, 1) rotate(0deg); opacity: 1; } 25% { transform: scale(1.05, 0.95) rotate(-1deg); opacity: 0.95; } 50% { transform: scale(0.95, 1.05) rotate(1deg); opacity: 1; } 75% { transform: scale(1.02, 0.98) rotate(0deg); opacity: 0.9; } }
+    @keyframes smallFlicker { 0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; } 50% { transform: translate(2px, -2px) scale(1.2); opacity: 1; } }
+    .flame-main-body { animation: flameFlicker 3s infinite ease-in-out; }
+    .flame-spark { animation: smallFlicker 2.5s infinite ease-in-out; transform-origin: bottom; animation-delay: -0.5s; }
+
+    .motivational-quote { font-size: 14px; font-style: italic; color: #ccc; display: none; margin: 0 20px; text-align: center; }
+    @media (min-width: 768px) { .motivational-quote { display: block; } }
+
+    #soundToggleBtn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--primary-glow); text-shadow: 0 0 8px rgba(255, 27, 27, 0.5); transition: transform 0.2s; padding: 5px; line-height: 1; }
+    #soundToggleBtn:hover { transform: scale(1.1); }
+    #soundToggleBtn svg { width: 24px; height: 24px; }
+
+    #feed { height: 100vh; width: 100vw; overflow-y: scroll; scroll-snap-type: y mandatory; }
+    .reel { width: 100%; height: 100vh; position: relative; scroll-snap-align: start; display: flex; justify-content: center; align-items: center; background-color: rgba(0,0,0,0.4); }
+    .reel video { width: 100%; height: 100%; object-fit: cover; }
+    .reel-content { position: absolute; bottom: 0; left: 0; width: 100%; color: #fff; padding: 20px; pointer-events: none; }
+    .reel-content > * { pointer-events: auto; }
+
+    .caption { position: absolute; bottom: 100px; left: 20px; max-width: calc(75% - 50px); }
+    .caption h3 { font-size: 16px; font-weight: 600; margin-bottom: 5px; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
+
+    .event-trigger {
+      position: absolute;
+      bottom: 240px;
+      left: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .event-trigger svg {
+      width: 32px;
+      height: 32px;
+      color: #fff;
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.7));
+    }
+    .event-trigger:hover { transform: scale(1.15); }
+
+    .action-buttons { position: absolute; bottom: 0; right: 15px; display: flex; flex-direction: column; gap: 20px; align-items: center; padding-bottom: 20px; }
+    .action-buttons button { background: none; border: none; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; transition: transform 0.2s; }
+    .action-buttons button:hover { transform: scale(1.1); }
+    .action-buttons svg { width: 30px; height: 30px; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)); }
+    .like-btn.liked svg { fill: var(--error-color); stroke: var(--error-color); }
+    .like-count, .comment-count { font-weight: 600; }
+
+    .reel.post { flex-direction: column; text-align: center; background-size: cover; background-position: center; }
+    .post-content { background-color: rgba(0, 0, 0, 0.6); padding: 40px; border-radius: 15px; max-width: 80%; box-shadow: 0 0 20px rgba(255, 27, 27, 0.3); border: 1px solid var(--primary-glow); }
+    .post-content .quote { font-size: 24px; font-weight: 600; margin-bottom: 10px; line-height: 1.4; }
+    .post-content .author { font-size: 16px; font-style: italic; color: var(--primary-glow); }
+
+    #adminUploadBtn { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); width: 60px; height: 60px; background-color: var(--primary-glow); color: var(--dark-bg); border: none; border-radius: 50%; font-size: 40px; line-height: 56px; font-weight: 300; text-align: center; cursor: pointer; z-index: 101; box-shadow: 0 0 20px var(--primary-glow); transition: all 0.3s; }
+    #adminUploadBtn:hover { transform: translateX(-50%) scale(1.1); box-shadow: 0 0 30px var(--primary-glow); }
+
+    .popup-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px); z-index: 200; display: none; justify-content: center; align-items: center; padding: 20px; }
+    .popup-content { background: var(--dark-bg); padding: 30px; border-radius: 15px; border: 2px solid var(--primary-glow); box-shadow: 0 0 30px rgba(255, 27, 27, 0.5); max-width: 500px; width: 100%; position: relative; max-height: 90vh; display: flex; flex-direction: column; }
+    .popup-content h2 { font-family: 'Orbitron', sans-serif; text-align: center; color: var(--primary-glow); margin-bottom: 25px; flex-shrink: 0; }
+    .close-popup-btn { position: absolute; top: 15px; right: 15px; background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 5px; color: #ccc; }
+    .form-group input, .form-group select, .form-group textarea, .form-group button { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid var(--primary-glow); background-color: #1a0000; color: #fff; font-family: 'Poppins', sans-serif; }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-group button { background-color: var(--primary-glow); color: var(--dark-bg); font-weight: 600; cursor: pointer; margin-top: 10px; }
+    #adminCodeError, #uploadError { color: var(--error-color); text-align: center; margin-top: 10px; height: 1em; }
+
+    #event-display img { max-width: 100%; border-radius: 8px; margin-bottom: 15px; }
+    #event-display h3 { color: var(--secondary-glow); font-size: 22px; margin-bottom: 10px; }
+    #event-display p { line-height: 1.6; margin-bottom: 20px; }
+    #event-display a { background-color: var(--secondary-glow); color: var(--dark-bg); padding: 10px 20px; border-radius: 5px; text-decoration: none; font-weight: 600; display: inline-block; }
+
+    .comment-section { flex-grow: 1; overflow-y: auto; margin-bottom: 15px; padding-right: 10px; }
+    .comment-list { list-style: none; padding: 0; }
+    .comment-item { background: #1a0000; padding: 10px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid var(--primary-glow); }
+    .comment-item p { margin: 0; font-size: 14px; }
+    #comment-form { display: flex; gap: 10px; flex-shrink: 0; }
+    #comment-form input { flex-grow: 1; }
+    #comment-form button { width: auto; padding: 10px 15px; margin-top: 0; }
+
+    #adminChoicePopup .popup-content { gap: 15px; }
+    #adminChoicePopup button {
+      width: 100%;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+    #chooseUploadContentBtn { background-color: var(--primary-glow); color: var(--dark-bg); }
+    #chooseUploadContentBtn:hover { background-color: var(--dark-bg); color: var(--primary-glow); border-color: var(--primary-glow); }
+    #chooseUpdateEventBtn { background-color: var(--secondary-glow); color: var(--dark-bg); }
+    #chooseUpdateEventBtn:hover { background-color: var(--dark-bg); color: var(--secondary-glow); border-color: var(--secondary-glow); }
+
+    .form-buttons { display: flex; gap: 10px; margin-top: 10px; }
+    .form-buttons button { width: 100%; margin-top: 0; }
+    #deleteEventBtn { background-color: #401a1a; border-color: var(--error-color); color: #ccc; }
+    #deleteEventBtn:hover { background-color: var(--error-color); color: var(--dark-bg); }
+
+    /* --- Ads CSS --- */
+    .reel.ad-reel { background: #050505; flex-direction: column; gap: 15px; }
+    .ad-reel-content { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; border: 1px dashed #444; border-radius: 10px; text-align: center; }
+    .ad-reel-content h3 { font-size: 14px; color: #888; margin-bottom: 10px; font-weight: normal; letter-spacing: 1px; }
+    .popup-ad-container { display: flex; justify-content: center; align-items: center; width: 100%; margin: 15px 0; min-height: 50px; }
+  </style></head><body>
+  <div id="welcome-screen">
+    <h1 class="welcome-logo">Aura Soul</h1>
+    <p class="welcome-tagline">– Welcome to AuraSoul</p>
+    <button id="enter-app-btn">ENTER</button>
+    <div class="settings-icon" title="Settings">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V15a1.65 1.65 0 0 0 1.51 1z"></path></svg>
+    </div>
+  </div>  <div class="aura-background"></div>
+  <header>
+    <div class="header-icon">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><g><path class="flame-spark" d="M37.6,17.2c3.4-3.4,3.4-8.8,0-12.2c-1.7-1.7-4-2.5-6.1-2.5s-4.4,0.8-6.1,2.5c-3.4,3.4-3.4,8.8,0,12.2" fill="#40c4ff"/><path class="flame-main-body" d="M49.4,30.3c-2.4-7.4-7.8-13.9-15-18.1c-1.1-0.6-2.5-0.6-3.6,0C20.6,16.4,15.2,22.9,12.8,30.3c-2.5,7.8,0.2,16.1,6.5,21.5c4.6,3.9,10.6,5.8,16.4,5.1c0.3,0,0.6-0.1,0.9-0.1c5.3-0.7,10.2-3.4,13.7-7.5C54.4,43.2,54,34.9,49.4,30.3z M32,50.5c-4.4,0-8.5-1.9-11.4-5.2c-5-5.6-7-12.8-5.2-19.7C17.4,19,22.1,13.2,28.5,9.6c2.8-1.5,6-1.5,8.8,0c6.5,3.6,11.2,9.4,13.1,16.1c1.8,6.9-0.2,14.1-5.2,19.7C40.5,48.6,36.4,50.5,32,50.5z" fill="#00aaff"/><path class="flame-main-body" d="M32,38.8c-3.3,0-6.4-1.3-8.6-3.6c-2.3-2.3-3.6-5.4-3.6-8.6s1.3-6.4,3.6-8.6c4.7-4.7,12.5-4.7,17.2,0c2.3,2.3,3.6,5.4,3.6,8.6s-1.3,6.4-3.6,8.6C38.4,37.5,35.3,38.8,32,38.8z" fill="#a0e0ff"/></g></svg>
+    </div>
+    <p class="motivational-quote" id="quoteDisplay">Loading quote...</p>
+    <button id="soundToggleBtn" title="Toggle Sound">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+    </button>
+  </header><button id="adminUploadBtn" title="Upload Content">+</button>
+
+  <main id="feed">
+    <!-- Default content (kept exactly as you provided) -->
+    <section class="reel" data-id="default-1"><video src="https://assets.mixkit.co/videos/preview/mixkit-man-meditating-in-a-field-of-flowers-42436-large.mp4" loop muted playsinline></video></section>
+    <section class="reel post" data-id="default-2" style="background-image: url('https://images.unsplash.com/photo-1586075010923-2dd4570fb339?q=80&w=2574&auto=format&fit=crop');"><div class="post-content"><p class="quote">"The only way to do great work is to love what you do."</p><p class="author">- Steve Jobs</p></div></section>
+    <section class="reel" data-id="default-3"><video src="https://assets.mixkit.co/videos/preview/mixkit-woman-working-out-on-a-yoga-mat-4922-large.mp4" loop muted playsinline></video></section>
+  </main>  <!-- Upload Popup -->  <div id="uploadPopup" class="popup-container">
+    <div class="popup-content">
+      <button class="close-popup-btn" title="Close">×</button>
+      <div id="admin-code-gate">
+        <h2>Admin Access</h2>
+        <div class="form-group">
+          <label for="adminCode">Enter Upload Code</label>
+          <input type="password" id="adminCode" placeholder="•••••••••••••••" />
+        </div>
+        <div class="form-group"><button id="verifyAdminCodeBtn">Unlock</button></div>
+        <p id="adminCodeError"></p>
+      </div><form id="uploadForm" style="display: none;">
+    <h2>Upload New Content</h2>
+    <div class="form-group">
+      <label for="contentType">Content Type</label>
+      <select id="contentType">
+        <option value="video">Video Reel</option>
+        <option value="post">Image Post</option>
+      </select>
+    </div>
+    <div class="form-group" id="video-input-group">
+      <label for="videoFile">Video File</label>
+      <input type="file" id="videoFile" accept="video/*" />
+      <label for="videoCaption">Caption</label>
+      <input type="text" id="videoCaption" placeholder="e.g., Never give up!" />
+    </div>
+    <div class="form-group" id="post-input-group" style="display: none;">
+      <label for="imageFile">Background Image</label>
+      <input type="file" id="imageFile" accept="image/*" />
+      <label for="quoteText">Quote</label>
+      <input type="text" id="quoteText" placeholder='"Quote..."' />
+      <label for="authorText">Author</label>
+      <input type="text" id="authorText" placeholder="- Author" />
+    </div>
+    <div class="form-group"><button type="submit">Upload Now</button></div>
+    <p id="uploadError"></p>
+  </form>
+</div>
+
+  </div>  <!-- Admin Choice Popup -->  <div id="adminChoicePopup" class="popup-container">
+    <div class="popup-content">
+      <button class="close-popup-btn" title="Close">×</button>
+      <h2>Admin Panel</h2>
+      <button id="chooseUploadContentBtn">Upload New Content</button>
+      <button id="chooseUpdateEventBtn">Update Current Event</button>
+    </div>
+  </div>  <!-- Event Popup -->  <div id="eventPopup" class="popup-container">
+    <div class="popup-content">
+      <button class="close-popup-btn" title="Close">×</button>
+      <div id="event-display">
+        <h2 id="event-title">No Current Event</h2>
+        <img id="event-image" src="" alt="Event Image" style="display:none;" />
+        <p id="event-text">Check back later for updates!</p>
+        <a id="event-link" href="#" target="_blank" style="display:none;">Learn More</a>
+        <div class="popup-ad-container">
+          <script type="text/javascript">
+            atOptions = { key: 'cb7f84efa91a4d789add38f54b6dd978', format: 'iframe', height: 50, width: 320, params: {} };
+          </script>
+          <script type="text/javascript" src="//www.highperformanceformat.com/cb7f84efa91a4d789add38f54b6dd978/invoke.js"></script>
+        </div>
+      </div>
+      <form id="event-admin-form" style="display: none;">
+        <h2>Update Event</h2>
+        <div class="form-group"><label for="eventTitleInput">Event Title</label><input type="text" id="eventTitleInput" placeholder="Upcoming Event Title" /></div>
+        <div class="form-group"><label for="eventTextInput">Description</label><textarea id="eventTextInput" placeholder="Event details..."></textarea></div>
+        <div class="form-group"><label for="eventImageInput">Event Image</label><input type="file" id="eventImageInput" accept="image/*" /></div>
+        <div class="form-group"><label for="eventLinkInput">Event Link</label><input type="url" id="eventLinkInput" placeholder="https://example.com" /></div>
+        <div class="form-group form-buttons">
+          <button type="submit">Save Event</button>
+          <button type="button" id="deleteEventBtn">Delete Event</button>
+        </div>
+      </form>
+    </div>
+  </div>  <!-- Comment Popup -->  <div id="commentPopup" class="popup-container">
+    <div class="popup-content">
+      <button class="close-popup-btn" title="Close">×</button>
+      <h2>Comments</h2>
+      <div class="comment-section">
+        <ul class="comment-list"></ul>
+      </div>
+      <div class="popup-ad-container">
+        <script type="text/javascript">
+          atOptions = { key: 'cb7f84efa91a4d789add38f54b6dd978', format: 'iframe', height: 50, width: 320, params: {} };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/cb7f84efa91a4d789add38f54b6dd978/invoke.js"></script>
+      </div>
+      <form id="comment-form">
+        <input type="text" id="comment-input" placeholder="Add a comment..." required />
+        <button type="submit">Post</button>
+      </form>
+    </div>
+  </div>  <!-- APP LOGIC + FIREBASE (module) -->  <script type="module">
+    // ===== Firebase SDK imports =====
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-analytics.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, onSnapshot, doc, updateDoc, increment, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+    import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-storage.js";
+
+    // ===== Your Firebase Config (as provided) =====
+    const firebaseConfig = {
+      apiKey: "AIzaSyAFkyNmLEWVJj97SSCA1uLXu4KXZBdPXgg",
+      authDomain: "aurasoul-dfea6.firebaseapp.com",
+      projectId: "aurasoul-dfea6",
+      storageBucket: "aurasoul-dfea6.firebasestorage.app",
+      messagingSenderId: "403600677985",
+      appId: "1:403600677985:web:6eb4c67b62595f92561e20",
+      measurementId: "G-ETZ9SN07MX",
+    };
+
+    // ===== Init Firebase =====
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    // Anonymous auth (required to read/write from client; configure security rules accordingly)
+    signInAnonymously(auth).catch(console.error);
+
+    // ===== App DOM & State =====
+    const ADMIN_CODE = "EGOSOUL"; // Admin passcode gate (client-side only)
+    const feed = document.getElementById('feed');
+    let observer;
+    let isGloballyMuted = true;
+
+    const uploadPopup = document.getElementById('uploadPopup');
+    const adminChoicePopup = document.getElementById('adminChoicePopup');
+    const eventPopup = document.getElementById('eventPopup');
+    const commentPopup = document.getElementById('commentPopup');
+    const allPopups = document.querySelectorAll('.popup-container');
+
+    const isAdmin = () => sessionStorage.getItem('isAuraSoulAdmin') === 'true';
+
+    // ===== Welcome Screen =====
+    document.getElementById('enter-app-btn').addEventListener('click', () => {
+      document.getElementById('welcome-screen').classList.add('hidden');
+      document.body.style.overflow = 'auto';
+      const firstVideo = feed.querySelector('video');
+      if (firstVideo) {
+        firstVideo.muted = isGloballyMuted;
+        firstVideo.play().catch(() => {});
+      }
+      const hasSeenEvent = sessionStorage.getItem('auraSoulEventShown') === 'true';
+      if (!hasSeenEvent) {
+        // if an event exists in Firestore, popup (handled by updater below)
+        sessionStorage.setItem('auraSoulEventShown', 'true');
+      }
+    });
+    document.body.style.overflow = 'hidden';
+
+    // ===== Sound Toggle =====
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    soundToggleBtn.addEventListener('click', () => {
+      isGloballyMuted = !isGloballyMuted;
+      soundToggleBtn.innerHTML = isGloballyMuted
+        ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`
+        : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+      document.querySelectorAll('video').forEach(v => v.muted = isGloballyMuted);
+    });
+
+    // ===== Quotes =====
+    const quoteDisplay = document.getElementById('quoteDisplay');
+    const quotes = [
+      "Success is not final, failure is not fatal...",
+      "Believe you can and you're halfway there.",
+      "जो सोचते हैं, वो कर सकते हैं।",
+    ];
+    const updateQuote = () => { quoteDisplay.innerText = `"${quotes[Math.floor(Math.random() * quotes.length)]}"`; };
+    updateQuote();
+    setInterval(updateQuote, 7000);
+
+    // ===== Intersection Observer =====
+    const initObserver = () => {
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const video = entry.target.querySelector('video');
+          if (entry.isIntersecting) {
+            if (video) { video.muted = isGloballyMuted; video.play().catch(() => {}); }
+          } else {
+            if (video) { video.pause(); video.currentTime = 0; }
+          }
+        });
+      }, { root: feed, threshold: 0.6 });
+      document.querySelectorAll('.reel').forEach(reel => observer.observe(reel));
+    };
+
+    // ===== UI Builders =====
+    const addReelUI = (reelElement, captionText, reelDocId) => {
+      const reelId = reelElement.dataset.id;
+
+      const reelContent = document.createElement('div');
+      reelContent.className = 'reel-content';
+
+      // Like/comment initial values
+      const likedSet = new Set(JSON.parse(localStorage.getItem('auraSoulLiked') || '[]'));
+      const isLiked = likedSet.has(reelId);
+
+      const likeBtn = document.createElement('button');
+      likeBtn.className = 'like-btn' + (isLiked ? ' liked' : '');
+      likeBtn.title = 'Like';
+      likeBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg><span class="like-count">—</span>`;
+
+      const commentBtn = document.createElement('button');
+      commentBtn.className = 'comment-btn';
+      commentBtn.title = 'Comments';
+      commentBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg><span class="comment-count">—</span>`;
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'copy-link-btn';
+      copyBtn.title = 'Copy Link';
+      copyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"></path></svg><span>Copy</span>`;
+
+      const action = document.createElement('div');
+      action.className = 'action-buttons';
+      action.append(likeBtn, commentBtn, copyBtn);
+
+      if (isAdmin()) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'delete-btn';
+        delBtn.title = 'Delete';
+        delBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg><span>Delete</span>`;
+        delBtn.addEventListener('click', async () => {
+          if (!reelDocId) return;
+          if (confirm('Are you sure you want to delete this post?')) {
+            await deleteDoc(doc(db, 'reels', reelDocId)).catch(console.error);
+            reelElement.remove();
+          }
+        });
+        action.append(delBtn);
+      }
+
+      const captionHTML = captionText ? `<div class="caption"><h3>${captionText}</h3></div>` : '';
+      const eventIconHTML = `<div class="event-trigger" title="View Event"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></div>`;
+
+      reelContent.innerHTML = `${captionHTML}`;
+      reelContent.appendChild(action);
+      reelContent.insertAdjacentHTML('beforeend', eventIconHTML);
+      reelElement.appendChild(reelContent);
+
+      // Like live count + toggle
+      const likeCountSpan = likeBtn.querySelector('.like-count');
+      if (reelDocId) {
+        onSnapshot(doc(db, 'reels', reelDocId), (snap) => {
+          likeCountSpan.textContent = (snap.data()?.likes ?? 0);
+        });
+      } else {
+        likeCountSpan.textContent = Math.floor(Math.random() * 800) + 50; // for defaults
+      }
+
+      likeBtn.addEventListener('click', async () => {
+        const liked = likeBtn.classList.toggle('liked');
+        const set = new Set(JSON.parse(localStorage.getItem('auraSoulLiked') || '[]'));
+        if (liked) set.add(reelId); else set.delete(reelId);
+        localStorage.setItem('auraSoulLiked', JSON.stringify([...set]));
+        if (reelDocId) {
+          try {
+            await updateDoc(doc(db, 'reels', reelDocId), { likes: increment(liked ? 1 : -1) });
+          } catch (e) { console.error(e); }
+        } else {
+          // default card fallback
+          const current = parseInt(likeCountSpan.textContent) || 0;
+          likeCountSpan.textContent = liked ? current + 1 : current - 1;
+        }
+      });
+
+      // Comment count live
+      const commentCountSpan = commentBtn.querySelector('.comment-count');
+      if (reelDocId) {
+        const commentsCol = collection(db, 'reels', reelDocId, 'comments');
+        onSnapshot(commentsCol, (snap) => commentCountSpan.textContent = snap.size);
+      } else {
+        commentCountSpan.textContent = '0';
+      }
+
+      // Copy link
+      copyBtn.addEventListener('click', () => {
+        const linkToCopy = `${window.location.href.split('#')[0]}#${reelId}`;
+        navigator.clipboard.writeText(linkToCopy).then(() => {
+          const span = copyBtn.querySelector('span');
+          span.textContent = 'Copied!';
+          setTimeout(() => span.textContent = 'Copy', 2000);
+        });
+      });
+
+      // Event icon -> open event popup
+      reelElement.querySelector('.event-trigger').addEventListener('click', openEventPopup);
+
+      // Comments open
+      commentBtn.addEventListener('click', () => {
+        commentPopup.dataset.reelId = reelDocId || reelId;
+        loadCommentsForReel(reelDocId);
+        commentPopup.style.display = 'flex';
+      });
+    };
+
+    const createVideoReel = (videoURL, caption, id) => {
+      const reel = document.createElement('section');
+      reel.className = 'reel';
+      reel.dataset.id = id || `vid-${Date.now()}`;
+      reel.innerHTML = `<video src="${videoURL}" loop ${isGloballyMuted ? 'muted' : ''} playsinline></video>`;
+      feed.prepend(reel);
+      addReelUI(reel, caption, id);
+      observer.observe(reel);
+      reel.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    const createImagePost = (postData, id) => {
+      const post = document.createElement('section');
+      post.className = 'reel post';
+      post.dataset.id = id || postData.id;
+      post.style.backgroundImage = `url('${postData.image}')`;
+      post.innerHTML = `<div class="post-content"><p class="quote">"${postData.quote}"</p><p class="author">- ${postData.author}</p></div>`;
+      addReelUI(post, null, id);
+      feed.prepend(post);
+      observer.observe(post);
+      return post;
+    };
+
+    // ===== Comments Logic (Firestore) =====
+    const commentList = commentPopup.querySelector('.comment-list');
+    const commentForm = document.getElementById('comment-form');
+
+    const loadCommentsForReel = (reelDocId) => {
+      commentList.innerHTML = '<li class="comment-item"><p>Loading...</p></li>';
+      if (!reelDocId) { commentList.innerHTML = '<li class="comment-item"><p>No comments yet.</p></li>'; return; }
+      const q = collection(db, 'reels', reelDocId, 'comments');
+      onSnapshot(q, (snap) => {
+        if (snap.empty) {
+          commentList.innerHTML = '<li class="comment-item"><p>No comments yet. Be the first!</p></li>';
+        } else {
+          commentList.innerHTML = '';
+          snap.forEach(d => {
+            const li = document.createElement('li');
+            li.className = 'comment-item';
+            li.innerHTML = `<p>${d.data().text}</p>`;
+            commentList.appendChild(li);
+          });
+        }
+      });
+    };
+
+    commentForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const reelDocId = commentPopup.dataset.reelId;
+      const input = document.getElementById('comment-input');
+      const text = input.value.trim();
+      if (!text || !reelDocId) return;
+      try {
+        await addDoc(collection(db, 'reels', reelDocId, 'comments'), { text, createdAt: serverTimestamp() });
+        input.value = '';
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    // ===== Popup helpers =====
+    const closeAllPopups = () => allPopups.forEach(p => p.style.display = 'none');
+    document.querySelectorAll('.close-popup-btn').forEach(btn => btn.addEventListener('click', closeAllPopups));
+    allPopups.forEach(p => p.addEventListener('click', e => { if (e.target === p) closeAllPopups(); }));
+
+    document.getElementById('adminUploadBtn').addEventListener('click', () => {
+      if (isAdmin()) {
+        adminChoicePopup.style.display = 'flex';
+      } else {
+        uploadPopup.style.display = 'flex';
+        document.getElementById('admin-code-gate').style.display = 'block';
+        document.getElementById('uploadForm').style.display = 'none';
+      }
+    });
+
+    document.getElementById('chooseUploadContentBtn').addEventListener('click', () => {
+      closeAllPopups();
+      uploadPopup.style.display = 'flex';
+      document.getElementById('admin-code-gate').style.display = 'none';
+      document.getElementById('uploadForm').style.display = 'block';
+    });
+
+    document.getElementById('verifyAdminCodeBtn').addEventListener('click', () => {
+      if (document.getElementById('adminCode').value === ADMIN_CODE) {
+        sessionStorage.setItem('isAuraSoulAdmin', 'true');
+        location.reload();
+      } else {
+        document.getElementById('adminCodeError').textContent = 'Incorrect code.';
+      }
+    });
+
+    document.getElementById('contentType').addEventListener('change', (e) => {
+      const isVideo = e.target.value === 'video';
+      document.getElementById('video-input-group').style.display = isVideo ? 'block' : 'none';
+      document.getElementById('post-input-group').style.display = isVideo ? 'none' : 'block';
+    });
+
+    // ===== Upload (to Firebase Storage + Firestore) =====
+    const uploadForm = document.getElementById('uploadForm');
+    uploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = document.getElementById('contentType').value;
+      const uploadError = document.getElementById('uploadError');
+      uploadError.textContent = '';
+
+      try {
+        if (type === 'video') {
+          const file = document.getElementById('videoFile').files[0];
+          const caption = document.getElementById('videoCaption').value || 'New motivation just dropped!';
+          if (!file) { uploadError.textContent = 'Please select a video file.'; return; }
+
+          const path = `videos/${Date.now()}_${file.name}`;
+          const storageRef = sRef(storage, path);
+          const task = uploadBytesResumable(storageRef, file);
+          task.on('state_changed', () => {}, (err) => uploadError.textContent = err.message, async () => {
+            const url = await getDownloadURL(task.snapshot.ref);
+            const docRef = await addDoc(collection(db, 'reels'), {
+              type: 'video', mediaURL: url, caption, createdAt: serverTimestamp(), likes: 0,
+            });
+            createVideoReel(url, caption, docRef.id);
+            closeAllPopups();
+          });
+        } else {
+          const file = document.getElementById('imageFile').files[0];
+          const quote = document.getElementById('quoteText').value.trim();
+          const author = document.getElementById('authorText').value.trim();
+          if (!file || !quote || !author) { uploadError.textContent = 'Please fill all fields for the post.'; return; }
+
+          const path = `images/${Date.now()}_${file.name}`;
+          const storageRef = sRef(storage, path);
+          const task = uploadBytesResumable(storageRef, file);
+          task.on('state_changed', () => {}, (err) => uploadError.textContent = err.message, async () => {
+            const url = await getDownloadURL(task.snapshot.ref);
+            const docRef = await addDoc(collection(db, 'reels'), {
+              type: 'post', image: url, quote, author, createdAt: serverTimestamp(), likes: 0,
+            });
+            const el = createImagePost({ image: url, quote, author }, docRef.id);
+            el.scrollIntoView({ behavior: 'smooth' });
+            closeAllPopups();
+          });
+        }
+      } catch (err) {
+        uploadError.textContent = err.message || 'Upload failed.';
+      }
+    });
+
+    // ===== Firestore Feed Loader =====
+    const loadReelsFromFirestore = async () => {
+      const q = query(collection(db, 'reels'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      snap.forEach(d => {
+        const data = d.data();
+        if (data.type === 'video') {
+          createVideoReel(data.mediaURL, data.caption || '', d.id);
+        } else if (data.type === 'post') {
+          createImagePost({ image: data.image, quote: data.quote, author: data.author }, d.id);
+        }
+      });
+    };
+
+    // ===== Events (Firestore doc: events/current) =====
+    const eventDisplay = document.getElementById('event-display');
+    const eventAdminForm = document.getElementById('event-admin-form');
+    const deleteEventBtn = document.getElementById('deleteEventBtn');
+
+    const fillEventView = (data) => {
+      document.getElementById('event-title').textContent = data?.title || 'No Current Event';
+      document.getElementById('event-text').textContent = data?.text || 'Check back later for updates!';
+      const imgEl = document.getElementById('event-image');
+      imgEl.src = data?.image || '';
+      imgEl.style.display = data?.image ? 'block' : 'none';
+      const linkEl = document.getElementById('event-link');
+      linkEl.href = data?.link || '#';
+      linkEl.style.display = data?.link ? 'inline-block' : 'none';
+    };
+
+    const openEventPopup = () => {
+      if (isAdmin()) {
+        eventDisplay.style.display = 'none';
+        eventAdminForm.style.display = 'block';
+      } else {
+        eventDisplay.style.display = 'block';
+        eventAdminForm.style.display = 'none';
+      }
+      eventPopup.style.display = 'flex';
+    };
+
+    // live update of event
+    onSnapshot(doc(db, 'events', 'current'), (snap) => {
+      if (snap.exists()) fillEventView(snap.data());
+    });
+
+    eventAdminForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('eventTitleInput').value.trim();
+      const text = document.getElementById('eventTextInput').value.trim();
+      const link = document.getElementById('eventLinkInput').value.trim();
+      const imageFile = document.getElementById('eventImageInput').files[0];
+
+      let imageURL;
+      try {
+        if (imageFile) {
+          const path = `events/${Date.now()}_${imageFile.name}`;
+          const r = sRef(storage, path);
+          const task = uploadBytesResumable(r, imageFile);
+          await new Promise((res, rej) => task.on('state_changed', ()=>{}, rej, res));
+          imageURL = await getDownloadURL(task.snapshot.ref);
+        }
+        await setDoc(doc(db, 'events', 'current'), { title, text, link, image: imageURL || null, updatedAt: serverTimestamp() }, { merge: true });
+        eventPopup.style.display = 'none';
+        alert('Event updated successfully!');
+      } catch (err) {
+        alert(err.message || 'Failed to update event');
+      }
+    });
+
+    deleteEventBtn.addEventListener('click', async () => {
+      if (confirm('Are you sure you want to delete the current event?')) {
+        try { await deleteDoc(doc(db, 'events', 'current')); fillEventView(null); closeAllPopups(); } catch(e){ alert('Failed: ' + e.message); }
+      }
+    });
+
+    // ===== Ads =====
+    const createAdReel = () => {
+      const adReel = document.createElement('section');
+      adReel.className = 'reel ad-reel';
+      const adContent = document.createElement('div');
+      adContent.className = 'ad-reel-content';
+      const title = document.createElement('h3'); title.textContent = 'Advertisement';
+      const adContainer = document.createElement('div'); adContainer.id = 'container-a3d91963de0dc557046d5718554c5596';
+      const adScript = document.createElement('script'); adScript.async = true; adScript.dataset.cfasync = false; adScript.src = '//pl27364392.profitableratecpm.com/a3d91963de0dc557046d5718554c5596/invoke.js';
+      adContent.append(title, adContainer, adScript);
+      adReel.appendChild(adContent);
+      return adReel;
+    };
+
+    const insertAdReels = () => {
+      const AD_INTERVAL = 5;
+      const allContentReels = document.querySelectorAll('#feed > .reel:not(.ad-reel)');
+      for (let i = 0; i < allContentReels.length; i++) {
+        if ((i + 1) % AD_INTERVAL === 0 && i < allContentReels.length - 1) {
+          const adReelElement = createAdReel();
+          allContentReels[i].insertAdjacentElement('afterend', adReelElement);
+          observer.observe(adReelElement);
+        }
+      }
+    };
+
+    // ===== Admin choice popup controls =====
+    document.getElementById('chooseUpdateEventBtn').addEventListener('click', () => {
+      closeAllPopups();
+      openEventPopup();
+    });
+
+    // ===== Boot =====
+    const boot = async () => {
+      initObserver();
+
+      // Attach UI (default reels) buttons so they behave like dynamic ones
+      document.querySelectorAll('.reel').forEach(reel => {
+        const captions = { 'default-1': 'Find your inner peace. #meditation', 'default-3': 'Push your limits. #motivation' };
+        addReelUI(reel, reel.classList.contains('post') ? null : captions[reel.dataset.id]);
+      });
+
+      await loadReelsFromFirestore();
+      insertAdReels();
+
+      if (window.location.hash) {
+        const targetId = window.location.hash.substring(1);
+        const targetElement = document.querySelector(`.reel[data-id="${targetId}"]`);
+        if (targetElement) targetElement.scrollIntoView();
+      }
+    };
+
+    onAuthStateChanged(auth, boot);
+  </script></body>
+</html>
